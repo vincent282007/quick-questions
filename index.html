@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171a20">
+  <title>How are you?</title>
+
+  <style>
+    :root {
+      --bg: #171a20;
+      --panel: #222731;
+      --panel-2: #292f3a;
+      --text: #e7e9ed;
+      --muted: #a5abb6;
+      --accent: #a9b8c9;
+      --accent-dark: #354252;
+      --border: #39414e;
+      --success: #9fc4b0;
+      --shadow: 0 20px 55px rgba(0,0,0,.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at top, #252c37 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .app { width: min(100%, 680px); }
+
+    .progress-track {
+      height: 5px;
+      background: #303641;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 0 0 18px;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width .35s ease;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(25px, 6vw, 48px);
+      min-height: 410px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(39,45,56,.98), rgba(30,35,44,.98));
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(1.8rem, 6vw, 2.55rem);
+      line-height: 1.18;
+    }
+
+    p {
+      color: #c1c6cf;
+      line-height: 1.8;
+      margin: 12px 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-top: 26px;
+    }
+
+    /* BACK BUTTON */
+
+    .back-row {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #343d49;
+    }
+
+    .back-button {
+      color: #c1c9d3;
+      background: transparent;
+      border-color: #46505f;
+      padding: 10px 16px;
+    }
+
+    .back-button:hover {
+      background: #303844;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 13px 19px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #9aadc2;
+      outline-offset: 3px;
+    }
+
+    .primary {
+      color: #171d25;
+      background: var(--accent);
+    }
+
+    .secondary {
+      color: var(--text);
+      background: #343c49;
+      border-color: #46505f;
+    }
+
+    .choice {
+      flex: 1 1 145px;
+      text-align: left;
+      color: var(--text);
+      background: #292f39;
+      border-color: #414a58;
+    }
+
+    .choice.selected {
+      background: #3b4a5b;
+      border-color: #a9b8c9;
+    }
+
+    .field { margin-top: 22px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d6dae1;
+      font-size: .92rem;
+      font-weight: 650;
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 15px;
+      color: var(--text);
+      background: #191e26;
+      border: 1px solid #414a58;
+      border-radius: 12px;
+      resize: vertical;
+    }
+
+    textarea { min-height: 95px; }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: #7f8997;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 22px 0 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .range-value {
+      min-width: 35px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .note {
+      margin-top: 20px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      color: #b7c0cb;
+      background: #1c222b;
+      border: 1px solid #343d49;
+      font-size: .85rem;
+      line-height: 1.6;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 13px 4px 0;
+      color: #858e9b;
+      font-size: .78rem;
+    }
+
+    .screen {
+      animation: enter .35s ease both;
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(9px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .laugh {
+      display: inline-block;
+      font-size: 2.5rem;
+      animation: shake .45s ease-in-out infinite alternate;
+    }
+
+    @keyframes shake {
+      to {
+        transform: rotate(10deg) scale(1.08);
+      }
+    }
+
+    .celebration {
+      font-size: 2rem;
+      letter-spacing: .3em;
+      animation: pop .7s ease-in-out infinite alternate;
+    }
+
+    @keyframes pop {
+      to { transform: scale(1.08); }
+    }
+
+    .big-button {
+      width: 100%;
+      padding: 23px 18px;
+      font-size: clamp(1.2rem, 5vw, 1.7rem);
+    }
+
+    
+    @media (max-width: 520px) {
+    body {
+        padding: 12px;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .app {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .progress-track {
+        margin-bottom: 14px;
+    }
+
+    .card {
+        width: 100%;
+        min-height: 0;
+        padding: 25px 19px;
+        border-radius: 17px;
+    }
+
+    h1 {
+        font-size: clamp(1.65rem, 7vw, 2.1rem);
+        line-height: 1.25;
+    }
+
+    p {
+        font-size: .95rem;
+        line-height: 1.7;
+    }
+
+    .actions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .actions button {
+        width: 100%;
+        min-height: 48px;
+        text-align: center;
+    }
+
+    .choice {
+        flex: 1 1 100%;
+        text-align: left !important;
+    }
+
+    textarea,
+    input[type="text"] {
+        font-size: 16px;
+        padding: 13px;
+    }
+
+    .range-row {
+        gap: 10px;
+    }
+
+    input[type="range"] {
+        min-height: 35px;
+    }
+
+    .back-row {
+        margin-top: 18px;
+    }
+
+    .footer {
+        font-size: .72rem;
+        margin: 12px 3px 0;
+    }
+
+    .note {
+        font-size: .82rem;
+    }
+    }
+
+    @media (max-width: 360px) {
+    .card {
+        padding: 22px 16px;
+    }
+
+    h1 {
+        font-size: 1.55rem;
+    }
+
+    button {
+        padding: 12px 15px;
+    }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="app">
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <section class="card">
+      <div id="screen" class="screen" aria-live="polite"></div>
+    </section>
+
+    <div class="footer">
+      <span>How are you?</span>
+      <span id="step-label">Start</span>
+    </div>
+
+  </main>
+
+  <script type="module">
+
+    // ==========================================
+    // FIREBASE CONFIGURATION
+    // ==========================================
+
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+    const firebaseConfig = {
+    apiKey: "AIzaSyAdaPl4DE-BrXhBw9W8tbkHB6ZF6dopcFM",
+    authDomain: "quickquestions.firebaseapp.com",
+    projectId: "quickquestions",
+    storageBucket: "quickquestions.firebasestorage.app",
+    messagingSenderId: "225255866246",
+    appId: "1:225255866246:web:87383e43c0c089adb8f607",
+    measurementId: "G-J79183QN8J"
+    };
+
+
+    let db = null;
+
+    const firebaseReady = Object.values(firebaseConfig).every(
+      value => value && !value.startsWith("YOUR_")
+    );
+
+    if (firebaseReady) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    }
+
+
+    // ==========================================
+    // STORAGE AND VARIABLES
+    // ==========================================
+
+    const STORAGE_KEY = "maiklingUsapanProgress";
+
+    function readSavedState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch {
+        return null;
+      }
+    }
+
+    const savedState = readSavedState();
+
+    const responseId =
+      savedState?.responseId || crypto.randomUUID();
+
+    let answers = savedState?.answers || {};
+
+    let currentPage =
+      savedState?.currentPage || "intro";
+
+    // Navigation history for the Back button.
+    const navigationHistory = [];
+
+
+    const screen = document.getElementById("screen");
+    const progress = document.getElementById("progress");
+    const stepLabel = document.getElementById("step-label");
+
+
+    const progressPages = [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7"
+    ];
+
+
+    const escapeHTML = value =>
+      String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+
+
+    // ==========================================
+    // SAVE PROGRESS
+    // ==========================================
+
+    function saveLocal() {
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          responseId,
+          answers,
+          currentPage,
+          savedAt: new Date().toISOString()
+        })
+      );
+
+    }
+
+
+    async function saveToFirestore(status = "in_progress") {
+
+      if (!db) return;
+
+      try {
+
+        await setDoc(
+          doc(db, "responses", responseId),
+          {
+            responseId,
+            answers,
+            status,
+            updatedAt: serverTimestamp(),
+
+            ...(status !== "in_progress"
+              ? { completedAt: serverTimestamp() }
+              : {})
+
+          },
+          { merge: true }
+        );
+
+      } catch (error) {
+
+        console.error("Firestore save failed:", error);
+
+      }
+
+    }
+
+
+    function setAnswer(key, value) {
+
+      answers[key] = value;
+
+      saveLocal();
+      saveToFirestore();
+
+    }
+
+
+    // ==========================================
+    // BUTTON GENERATORS
+    // ==========================================
+
+    function button(text, action, style = "primary", extra = "") {
+
+      return `
+        <button
+          type="button"
+          class="${style} ${extra}"
+          data-action="${action}">
+          ${text}
+        </button>
+      `;
+
+    }
+
+
+    function choiceButtons(options, key) {
+
+      return `
+        <div class="actions">
+
+          ${options.map(option => `
+
+            <button
+              type="button"
+              class="choice ${answers[key] === option ? "selected" : ""}"
+              data-choice="${escapeHTML(option)}"
+              data-key="${key}">
+
+              ${escapeHTML(option)}
+
+            </button>
+
+          `).join("")}
+
+        </div>
+      `;
+
+    }
+
+
+    function textField(label, key, placeholder = "Type your answer here (optional)…") {
+
+      return `
+        <div class="field">
+
+          <label for="${key}">
+            ${label}
+          </label>
+
+          <textarea
+            id="${key}"
+            data-field="${key}"
+            placeholder="${placeholder}">${escapeHTML(answers[key] || "")}</textarea>
+
+        </div>
+      `;
+
+    }
+
+
+    // ==========================================
+    // SCREEN RENDERING
+    // ==========================================
+
+    function render(content) {
+
+      screen.classList.remove("screen");
+
+      void screen.offsetWidth;
+
+      // Add Back button to every screen except the opening screen.
+      const backButton = currentPage === "intro"
+        ? ""
+        : `
+          <div class="back-row">
+
+            <button
+              type="button"
+              class="back-button"
+              data-action="back">
+
+              ← Back
+
+            </button>
+
+          </div>
+        `;
+
+      screen.innerHTML = content + backButton;
+
+      screen.classList.add("screen");
+
+      saveLocal();
+
+      updateProgress();
+
+    }
+
+
+    // ==========================================
+    // NAVIGATION FUNCTIONS
+    // ==========================================
+
+    function navigate(content, nextPage = currentPage) {
+
+      // Save the current screen before moving forward.
+      if (screen.innerHTML.trim()) {
+
+        navigationHistory.push({
+
+          page: currentPage,
+
+          // Remove the old Back button before storing the screen.
+          html: screen.innerHTML.replace(
+            /<div class="back-row">[\s\S]*?<\/div>\s*$/,
+            ""
+          )
+
+        });
+
+      }
+
+      currentPage = nextPage;
+
+      render(content);
+
+    }
+
+
+    function go(page) {
+
+      navigate(pages[page](), page);
+
+    }
+
+
+    // BACK BUTTON FUNCTION
+    function goBack() {
+
+      const previous = navigationHistory.pop();
+
+      if (!previous) return;
+
+      currentPage = previous.page;
+
+      render(previous.html);
+
+    }
+
+
+    // ==========================================
+    // PROGRESS BAR
+    // ==========================================
+
+    function updateProgress() {
+
+      const index = progressPages.indexOf(currentPage);
+
+      const percent = index < 0
+        ? (
+            currentPage === "final" ||
+            currentPage === "farewell"
+              ? 100
+              : 0
+          )
+        : ((index + 1) / progressPages.length) * 100;
+
+      progress.style.width = `${percent}%`;
+
+      stepLabel.textContent = index < 0
+        ? (currentPage === "intro" ? "Start" : "Done")
+        : `Question ${index + 1} of ${progressPages.length}`;
+
+    }
+
+
+    // ==========================================
+    // MESSAGE FUNCTION
+    // ==========================================
+
+    function message(title, body, buttons) {
+
+      navigate(`
+        <p class="eyebrow">A quick message</p>
+
+        <h1>${title}</h1>
+
+        <p>${body}</p>
+
+        <div class="actions">
+          ${buttons}
+        </div>
+      `);
+
+    }
+
+
+    // ==========================================
+    // WEBSITE PAGES
+    // ==========================================
+
+    const pages = {
+
+      // OPENING SCREEN
+      intro: () => `
+
+        <p class="eyebrow">For you</p>
+
+        <h1>Hi.</h1>
+
+        <p>Kung umabot ka dito, thank you.</p>
+
+        <p>
+          You are not obligated na tapusin 'to,
+          and you don't have to answer everything.
+        </p>
+
+        <p>
+          Pero if you can spare a few minutes,
+          I'd appreciate it.
+        </p>
+
+        <div class="note">
+          No pressure. Be honest lang, and answer
+          only what you're comfortable sharing.
+        </div>
+
+        <div class="actions">
+
+          ${button("Sige, simulan natin", "start")}
+
+        </div>
+
+      `,
+
+
+      // QUESTION 1
+      q1: () => `
+
+        <p class="eyebrow">Before we start</p>
+
+        <h1>Hinga muna.</h1>
+
+        <p>Ready ka na ba?</p>
+
+        <div class="actions">
+
+          ${button("Oo", "ready")}
+
+          ${button("Hindi pa", "not-ready", "secondary")}
+
+        </div>
+
+      `,
+
+
+      // QUESTION 2
+      q2: () => `
+
+        <p class="eyebrow">Question 1</p>
+
+        <h1>Kamusta ka na talaga?</h1>
+
+        ${choiceButtons(
+          ["Masaya", "Sakto lang", "Pagod", "Nalilito"],
+          "kamusta"
+        )}
+
+        <div class="field">
+
+          <label for="kamustaIba">
+            Iba? (optional)
+          </label>
+
+          <input
+            id="kamustaIba"
+            type="text"
+            data-field="kamustaIba"
+            value="${escapeHTML(answers.kamustaIba || "")}"
+            placeholder="Share if you want…">
+
+        </div>
+
+        <div class="actions">
+
+          ${button("Next", "q2-next")}
+
+        </div>
+
+      `,
+
+
+      // QUESTION 3
+      q3: () => `
+
+        <p class="eyebrow">Question 2</p>
+
+        <h1>May namimiss ka ba?</h1>
+
+        ${choiceButtons(
+          ["Meron", "Wala"],
+          "namimiss"
+        )}
+
+      `,
+
+
+      // QUESTION 4
+      q4: () => `
+
+        <p class="eyebrow">Question 3</p>
+
+        <h1>
+          Naging mas magaan ba ang buhay mo
+          nung wala na ako?
+        </h1>
+
+        <p class="muted">
+          1 = Hindi talaga &nbsp; · &nbsp;
+          10 = Sobrang gaan
+        </p>
+
+        <div class="range-row">
+
+          <span>1</span>
+
+          <input
+            id="gaan"
+            type="range"
+            min="1"
+            max="10"
+            value="${answers.gaan || 5}">
+
+          <span>10</span>
+
+          <strong class="range-value" id="range-value">
+            ${answers.gaan || 5}
+          </strong>
+
+        </div>
+
+        ${textField(
+          "Want to explain? (optional)",
+          "gaanPaliwanag"
+        )}
+
+        <div class="actions">
+
+          ${button("Next", "q4-next")}
+
+        </div>
+
+      `,
+
+
+      // QUESTION 5
+      q5: () => `
+
+        <p class="eyebrow">Question 4</p>
+
+        <h1>
+          Nahanap mo ba yung freedom
+          na hinahanap mo noon?
+        </h1>
+
+        ${choiceButtons(
+          ["Oo", "Hindi", "Hindi ko alam"],
+          "freedom"
+        )}
+
+        ${textField(
+          "Anything you want to add? (optional)",
+          "freedomPaliwanag"
+        )}
+
+        <div class="actions">
+
+          ${button("Next", "q5-next")}
+
+        </div>
+
+      `,
+
+
+      // QUESTION 6
+      q6: () => `
+
+        <p class="eyebrow">Question 5</p>
+
+        <h1>
+          Tingin mo ba mas kuntento or
+          comfortable ka sa ganitong lagay natin?
+        </h1>
+
+        ${choiceButtons(
+          ["Oo", "Hindi", "Hindi ko alam"],
+          "komportable"
+        )}
+
+      `,
+
+
+      // QUESTION 7
+      q7: () => `
+
+        <p class="eyebrow">Question 6</p>
+
+        <h1>Pwede pa ba tayong maging magkaibigan?</h1>
+
+        <div class="note">
+          If may iba na,
+          I understand kung bakit hindi.
+          Kahit ako naman is hindi matutuwa kung ako yung lalaking yon tapos kausap mo pa rin yung naka something mo dati tapos about something random.
+        </div>
+
+        ${choiceButtons(
+          ["Oo", "Hindi"],
+          "kaibigan"
+        )}
+
+      `,
+
+
+      // FRIEND CONFIRMATION
+      friendConfirm: () => `
+
+        <p class="eyebrow">Wait lang 😅</p>
+
+        <span class="laugh">😂</span>
+
+        <h1>Sure ka? Kaibigan lang talaga?</h1>
+
+        <div class="actions">
+
+          ${button("Oo", "friend-yes-again", "secondary")}
+
+          ${button("Hindi", "friend-no-again")}
+
+        </div>
+
+      `,
+
+
+      // FAREWELL
+      farewell: () => `
+
+        <p class="eyebrow">Thank you for being honest</p>
+
+        <h1>Ingat ka palagi.</h1>
+
+        <p>
+          Hindi ko man nakuha yung answer na gusto ko,
+          mas gusto ko pa rin yung totoo.
+        </p>
+
+        <p>
+          Salamat sa honesty.
+          I genuinely hope things go well for you.
+        </p>
+
+        <div class="actions">
+
+          ${button("Tapos na", "finish-early")}
+
+        </div>
+
+      `,
+
+
+      // FINAL SCREEN
+      final: () => `
+
+        <p class="eyebrow">Last message</p>
+
+        <h1>Thank you.</h1>
+
+        <p>
+          Hindi ko ginawa 'to para pilitin kang bumalik.
+        </p>
+
+        <p>
+          Ginawa ko 'to dahil mahalaga ka sa akin,
+          and mahalaga rin sa akin na marinig yung lagay mo.
+        </p>
+
+        <p>
+          Kung saan man tayo dalhin,
+          I just hope that you are happy.
+        </p>
+
+        <p>
+          And if our paths cross again someday,
+          sana mas okay na tayo pareho.
+        </p>
+
+        <div class="actions">
+
+          ${button("Tapos na", "finish")}
+
+        </div>
+
+      `
+
+    };
+
+
+    // ==========================================
+    // FINISH AND SAVE
+    // ==========================================
+
+    async function finish(status) {
+
+      await saveToFirestore(status);
+
+      localStorage.removeItem(STORAGE_KEY);
+
+      currentPage = "final";
+
+      render(pages.final());
+
+    }
+
+
+    // ==========================================
+    // INPUT EVENTS
+    // ==========================================
+
+    screen.addEventListener("input", event => {
+
+      const field = event.target.dataset.field;
+
+      if (field) {
+
+        setAnswer(field, event.target.value);
+
+      }
+
+      if (event.target.id === "gaan") {
+
+        document.getElementById("range-value").textContent =
+          event.target.value;
+
+        setAnswer("gaan", Number(event.target.value));
+
+      }
+
+    });
+
+
+    // ==========================================
+    // CLICK EVENTS
+    // ==========================================
+
+    screen.addEventListener("click", async event => {
+
+      // ----------------------------------------
+      // CHOICE BUTTONS
+      // ----------------------------------------
+
+      const selected = event.target.closest("[data-choice]");
+
+      if (selected) {
+
+        const key = selected.dataset.key;
+        const value = selected.dataset.choice;
+
+        setAnswer(key, value);
+
+
+        // QUESTION 3: MAY NAMIMISS BA?
+        if (currentPage === "q3" && value === "Wala") {
+
+          message(
+            "Okay. Thank you for being honest.",
+
+            "I really appreciate your honesty. I am proud of you kasi nagawa mo ng mag move forward. I hope you find happiness and peace in your life. Take care, always.",
+
+            button("Tapos na", "finish-early", "secondary")
+          );
+
+        } else if (currentPage === "q3" && value === "Meron") {
+
+          go("q4");
+
+        }
+
+
+        
+        // QUESTION 6: COMFORTABLE BA?
+        else if (currentPage === "q6") {
+
+            if (value === "Oo") {
+
+                message(
+                    "I'm happy for you.",
+                    "If nahanap mo na yung happiness and peace mo, I'm genuinely happy for you. Sana tuloy-tuloy mong piliin yung mga bagay na nagpapasaya sa'yo. Take care, always.",
+                    button("Tapos na", "finish-early", "secondary")
+                );
+
+            }
+
+            else if (value === "Hindi") {
+
+                message(
+                    "Thank you for being open.",
+                    "If we both want to talk about it, we can take things slowly. No pressure, and no promises muna.",
+                    button("Magpatuloy", "go-q7")
+                );
+
+            }
+
+            else if (value === "Hindi ko alam") {
+
+                message(
+                    "I understand.",
+                    "I think you need more time to figure things out, and that's okay. I'll let you find your peace for now. Take your time, focus on yourself, and enjoy the things that make you happy. I genuinely wish you well.",
+                    button("Tapos na", "finish-early", "secondary")
+                );
+
+            }
+
+        }
+
+
+        // QUESTION 7: FRIENDSHIP
+        else if (currentPage === "q7") {
+
+          if (value === "Oo") {
+
+            go("friendConfirm");
+
+          }
+
+          else {
+
+            message(
+              "Edi tayo na lang ulit? Hehe.",
+
+              "If that's not what you want, I'll respect that. Gusto ko lang maging honest sa feelings ko.",
+
+              button("Sige", "reconcile-yes") +
+              button("Ayoko", "reconcile-no", "secondary")
+            );
+
+          }
+
+        }
+
+        else {
+
+          render(pages[currentPage]());
+
+        }
+
+        return;
+
+      }
+
+
+      // ----------------------------------------
+      // OTHER BUTTON ACTIONS
+      // ----------------------------------------
+
+      const action =
+        event.target.closest("[data-action]")?.dataset.action;
+
+      if (!action) return;
+
+
+      switch (action) {
+
+
+        // BACK BUTTON
+        case "back":
+
+          goBack();
+
+          break;
+
+
+        // START
+        case "start":
+
+          go("q1");
+
+          break;
+
+
+        // READY
+        case "ready":
+
+          go("q2");
+
+          break;
+
+
+        // NOT READY
+        case "not-ready":
+
+          setAnswer("ready", "Hindi pa");
+
+          message(
+            "Okay lang.",
+
+            "Balikan mo na lang kapag kaya mo na.",
+
+            button("Tapos na", "finish-early", "secondary")
+          );
+
+          break;
+
+
+        // QUESTION 1 NEXT
+        case "q2-next":
+
+          if (!answers.kamusta) {
+            return alert("Choose an answer muna.");
+          }
+
+          answers.kamustaIba =
+            document.getElementById("kamustaIba").value;
+
+          saveLocal();
+          saveToFirestore();
+
+          go("q3");
+
+          break;
+
+
+        // QUESTION 3 NEXT
+        case "q4-next":
+
+          answers.gaan =
+            Number(document.getElementById("gaan").value);
+
+          saveLocal();
+          saveToFirestore();
+
+          go("q5");
+
+          break;
+
+
+        // QUESTION 4 NEXT
+        case "q5-next":
+
+          if (!answers.freedom) {
+            return alert("Choose an answer muna.");
+          }
+
+          go("q6");
+
+          break;
+
+
+        // PROCEED TO QUESTION 7
+        case "go-q7":
+
+          go("q7");
+
+          break;
+
+
+        // FRIEND CONFIRMATION: YES
+        case "friend-yes-again":
+
+          message(
+            "Luh. Kaibigan lang?",
+
+            "Ang mahal ng feelings ko para ma-demote nang ganyan. Haha.",
+
+            button("Okay, gets ko na", "reconcile-yes")
+          );
+
+          break;
+
+
+        // FRIEND CONFIRMATION: NO
+        case "friend-no-again":
+
+          message(
+            "Edi tayo na lang ulit? Hehe.",
+
+            "If pareho nating gusto, we can talk about it properly and take it one step at a time.",
+
+            button("Sige", "reconcile-yes") +
+            button("Ayoko", "reconcile-no", "secondary")
+          );
+
+          break;
+
+
+        // RECONCILIATION: YES
+        case "reconcile-yes":
+
+          message(
+            "Talaga ba?!",
+
+            "Screenshot mo 'to bago ko isipin na nananaginip lang ako. Haha.",
+
+            `
+              <div class="celebration">
+                ✦ ✧ ✦
+              </div>
+
+              ${button("Buksan Messenger", "messenger", "secondary")}
+
+              ${button("Continue", "to-final")}
+            `
+          );
+
+          break;
+
+
+        // RECONCILIATION: NO
+        case "reconcile-no":
+
+          message(
+            "Respect ko yan.",
+
+            "Pero sayang, ready na sana akong maging more mature kaysa dati. I'll respect your decision.",
+
+            button("Continue", "to-final")
+          );
+
+          break;
+
+
+        // FINAL PAGE
+        case "to-final":
+
+          go("final");
+
+          break;
+
+
+        // MESSENGER
+        case "messenger":
+
+          window.open(
+            "https://www.messenger.com/",
+            "_blank",
+            "noopener,noreferrer"
+          );
+
+          go("final");
+
+          break;
+
+
+        // FINISH EARLY
+        case "finish-early":
+
+          await finish("completed_early");
+
+          break;
+
+
+        // FINISH
+        case "finish":
+
+          await finish("completed");
+
+          break;
+
+      }
+
+    });
+
+
+    // ==========================================
+    // RESUME SAVED PROGRESS
+    // ==========================================
+
+    if (savedState && Object.keys(answers).length) {
+
+      render(`
+
+        <p class="eyebrow">Welcome back</p>
+
+        <h1>May saved progress ka pa.</h1>
+
+        <p>
+          Gusto mo bang ituloy kung saan ka huling nag-stop?
+        </p>
+
+        <div class="actions">
+
+          ${button("Continue", "resume")}
+
+          ${button("Start over", "restart", "secondary")}
+
+        </div>
+
+      `);
+
+
+      screen.addEventListener("click", event => {
+
+        const action =
+          event.target.closest("[data-action]")?.dataset.action;
+
+        if (action === "resume") {
+
+          go(currentPage);
+
+        }
+
+        if (action === "restart") {
+
+          answers = {};
+
+          currentPage = "intro";
+
+          localStorage.removeItem(STORAGE_KEY);
+
+          go("intro");
+
+        }
+
+      }, { once: true });
+
+    }
+
+    else {
+
+      go("intro");
+
+    }
+
+
+    // SAVE WHEN REFRESHING OR CLOSING
+    window.addEventListener("beforeunload", saveLocal);
+
+  </script>
+
+</body>
+</html>
