@@ -1368,21 +1368,32 @@
           );
 
           break;
+                
+        // RECONCILIATION: YES
+        case "reconcile-yes":
 
+            message(
+                "Talaga ba?!",
 
-        // RECONCILIATION: NO
-        case "reconcile-no":
+                "Screenshot mo 'to bago ko isipin na nananaginip lang ako. Haha.",
 
-          message(
-            "Respect ko yan.",
+                button("Usap na tayo ulit", "talk-again")
+            );
 
-            "Pero sayang, ready na sana akong maging more mature kaysa dati. I'll respect your decision.",
+            break;
 
-            button("Continue", "to-final")
-          );
+        // PERSONAL MESSAGE
+        case "talk-again":
 
-          break;
+            message(
+                "Tara na. 🥹",
 
+                "Tara na, na-miss kita nang sobra eh. Can you please unblock me na? Ehehehe. ❤️",
+
+                button("Okay, let's talk", "to-final")
+            );
+
+            break;
 
         // FINAL PAGE
         case "to-final":
@@ -1390,21 +1401,6 @@
           go("final");
 
           break;
-
-
-        // MESSENGER
-        case "messenger":
-
-          window.open(
-            "https://www.messenger.com/",
-            "_blank",
-            "noopener,noreferrer"
-          );
-
-          go("final");
-
-          break;
-
 
         // FINISH EARLY
         case "finish-early":
